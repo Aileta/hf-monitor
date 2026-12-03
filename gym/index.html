@@ -52,7 +52,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .grp.cur:before{display:none}
 .grp.cur .ex:last-child{border-bottom:0}
 @media (prefers-color-scheme: light){.grp.cur{background:#fff;border-color:#e7e8ec;box-shadow:0 8px 28px rgba(15,20,30,.12)}}
-.cardio{margin-top:8px;padding-left:14px}.cardio .ex{border-bottom:0}
+.cardio{margin-top:8px}.cardio .ex{border-bottom:0}.cardio:before{display:none}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;display:none}
 .toast.on{display:block}
 </style>
@@ -72,7 +72,7 @@ const PROG={
   [X("hmPress","Жим в хаммере",40,[9,8,8],8,10,1.25,{full:"x2"}),X("hmRow","Тяга в хаммере",40,[9,8,8],8,10,1.25,{rp:1,full:"x2"})],
   [X("hip","Ягодичный мостик",47,[11,11,11],9,12,2.5,{full:"bar"}),X("dips","Брусья",12,[12,11],9,12,2.5),X("chin","Подтягивания обратным",0,[12],0,0,0,{max:1})],
   [X("legPress","Жим ногами",75,[11,11,11],10,12,5,{full:"x2"}),X("legCurl","Сгибание ног",50,[11,11,11],10,12,2.5,{rp:1})],
-  [X("lat","Махи в стороны",8,[13,13,13],10,15,1),X("calf","Икры стоя",45,[13,13,13],10,15,2.5,{full:"x2"})],
+  [X("lat","Махи в стороны",8,[13,13,13,12],10,15,1),X("calf","Икры стоя",45,[13,13,13],10,15,2.5,{full:"x2"})],
   [X("abs","Пресс",60,[12,12,12],10,15,2.5),X("rear","Задняя дельта",8,[13,13],10,15,1)],
   [X("bi","Бицепс",20,[10,10],8,12,2),X("tri","Трицепс",25,[10,10],8,12,2)]],
   cardio:{id:"cardio1",n:"Кардио",min:25}},
@@ -91,7 +91,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
 S=S||{};S.ex=S.ex||{};S.done=S.done||{};S.log=S.log||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const cur=id=>{const b=BASE[id],s=S.ex[id];return {...b,w:s?s.w:b.w,r:s?[...s.r]:[...b.r]}};
+const cur=id=>{const b=BASE[id],s=S.ex[id];let r=s?[...s.r]:[...b.r];if(r.length<b.r.length)r=r.concat(b.r.slice(r.length));return {...b,w:s?s.w:b.w,r}};
 const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
 
 function next(e){ // одна ступень двойной прогрессии
@@ -129,8 +129,8 @@ function row(item){
 }
 function itemDone(it){const t=today();if(it.same){const k=day+':'+it.same;return S.done[k]&&S.done[k].date===t}const e=BASE[it.id];if(e.max)return true;return S.done[it.id]&&S.done[it.id].date===t}
 function groupDone(g){return g.every(itemDone)}
-function focusIdx(P){const m=S.focus&&S.focus.date===today()&&S.focus.day===day?S.focus.g:0;for(let i=m;i<P.groups.length;i++)if(!groupDone(P.groups[i]))return i;return -1}
-function cardioRow(c){const m=S.ex[c.id]?S.ex[c.id].min:c.min;return `<div class="cardio"><div class="ex"><span class="w">${m}<small>мин</small></span><div class="n">${c.n}</div><div class="pm"><button class="btn" data-a="cmin" data-id="${c.id}" aria-label="минус минута">−</button><button class="btn" data-a="cplus" data-id="${c.id}" aria-label="плюс минута">+</button></div></div></div>`}
+function focusIdx(P){const m=S.focus&&S.focus.date===today()&&S.focus.day===day?S.focus.g:0;if(m>=P.groups.length)return P.groups.length;for(let i=m;i<P.groups.length;i++)if(!groupDone(P.groups[i]))return i;return P.groups.length}
+function cardioRow(c){const m=S.ex[c.id]?S.ex[c.id].min:c.min;return `<div class="grp cardio ${focusIdx(PROG[day])===PROG[day].groups.length?'cur':''}" data-g="${PROG[day].groups.length}"><div class="ex"><span class="w">${m}<small>мин</small></span><div class="n">${c.n}</div><div class="pm"><button class="btn" data-a="cmin" data-id="${c.id}" aria-label="минус минута">−</button><button class="btn" data-a="cplus" data-id="${c.id}" aria-label="плюс минута">+</button></div></div></div>`}
 function render(){
   for(const b of document.querySelectorAll("#seg button"))b.classList.toggle("on",+b.dataset.d===day);
   const P=PROG[day];
