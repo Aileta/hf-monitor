@@ -8,15 +8,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Зал">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07080a">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="icon-v3.png">
 <link rel="icon" href="icon-v3.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#07080a;--ink:#f3f4f6;--mute:#8a8f99;--line:rgba(255,255,255,.08);--go:#34d399;--chip:#1c1f26;--acc:#e8e9ec;--onGo:#04140d}
-@media (prefers-color-scheme: light){:root{--bg:#fff;--ink:#0b0d12;--mute:#6b7280;--line:#e7e8ec;--go:#0a8f5a;--chip:#f1f2f4;--acc:#0b0d12;--onGo:#fff}}
+:root{color-scheme:light;--bg:#07080a;--ink:#f3f4f6;--mute:#8a8f99;--line:rgba(255,255,255,.08);--go:#34d399;--chip:#1c1f26;--acc:#e8e9ec;--onGo:#04140d}
+@media all{:root{--bg:#fff;--ink:#0b0d12;--mute:#6b7280;--line:#e7e8ec;--go:#0a8f5a;--chip:#f1f2f4;--acc:#0b0d12;--onGo:#fff}}
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--ink)}
 body{font:15px/1.35 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
@@ -46,12 +45,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pm{display:flex;gap:6px}.pm .btn{width:44px}
 .wf{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:5px;letter-spacing:0}
 .grp{transition:opacity .2s}
-.grp.done{opacity:.35}
-.grp:not(.cur):not(.done){opacity:.55}
+.grp.done{opacity:.4}
+.grp:not(.cur):not(.done){opacity:.85}
+.seg button.on{background:linear-gradient(135deg,#34d399,#0e7490);border-color:transparent;color:#fff}
 .grp.cur{background:linear-gradient(135deg,rgba(52,211,153,.22),rgba(14,116,144,.28)),#15181e;border:1px solid rgba(52,211,153,.25);border-radius:18px;padding:2px 14px 2px 16px;margin:6px 0;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .grp.cur:before{display:none}
 .grp.cur .ex:last-child{border-bottom:0}
-@media (prefers-color-scheme: light){.grp.cur{background:linear-gradient(135deg,rgba(52,211,153,.16),rgba(14,116,144,.14)),#fff;border-color:rgba(14,116,144,.18);box-shadow:0 8px 28px rgba(15,20,30,.12)}.grp.cur .sets i:not(.rp){background:rgba(255,255,255,.8)}.grp.cur .btn:not(.go):not(.ok):not(.eq){background:#fff}}
+@media all{.grp.cur{background:linear-gradient(135deg,rgba(52,211,153,.16),rgba(14,116,144,.14)),#fff;border-color:rgba(14,116,144,.18);box-shadow:0 8px 28px rgba(15,20,30,.12)}.grp.cur .sets i:not(.rp){background:rgba(255,255,255,.8)}.grp.cur .btn:not(.go):not(.ok):not(.eq){background:#fff}}
 .ivs{font-size:12px;white-space:nowrap;color:var(--mute);margin-top:4px;line-height:1.35}
 .cardio{margin-top:8px}.cardio .ex{border-bottom:0}.cardio:before{display:none}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;display:none}
