@@ -8,77 +8,40 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Health factor">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b1433">
+<meta name="theme-color" content="#07080a">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#26346b;--ink:#eef1ff;--mute:#a9b3db;--safe:#3fd08a;--warn:#f7e463;--bad:#e8452c}
-*{box-sizing:border-box;min-width:0}
-html,body{background:var(--bg);color:var(--ink);margin:0}
-body{font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-.band{padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-h1{font:800 clamp(28px,6vw,42px)/1.05 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0}
-.upd{color:var(--mute);font-size:14px}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.name{font:800 22px/1.1 "Red Hat Display",sans-serif}
-.where{color:var(--mute);font-size:14px}
-.nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}
-.lab{color:var(--mute);font-size:14px}
-.hf{font:800 clamp(48px,12vw,68px)/1 "Red Hat Display",sans-serif;letter-spacing:-.02em}
-.liq{font:800 clamp(30px,7vw,40px)/1.1 "Red Hat Display",sans-serif;letter-spacing:-.02em;white-space:nowrap}
-.note{font-size:14px;color:var(--mute)}
-.tag{display:inline-block;font-weight:600;font-size:14px;padding:2px 10px;border-radius:99px;color:#0b1433;margin-top:6px}
-.bar{position:relative;height:14px;border-radius:7px;background:#1b2a5e;margin:30px 0 30px}
-.zone{position:absolute;left:0;top:0;bottom:0;border-radius:7px 0 0 7px;background:repeating-linear-gradient(135deg,rgba(232,69,44,.45) 0 6px,rgba(232,69,44,.2) 6px 12px)}
-.run{position:absolute;top:0;bottom:0}
-.mk{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}
-.mk span{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap}
-.mk.now span{bottom:calc(100% + 2px)}
-.mk.r span{left:auto;right:0;transform:none}
-.mk.l{background:var(--bad)}.mk.l span{top:calc(100% + 2px);color:#ff9a87}
-.small{font-size:13px;color:var(--mute);margin:6px 0 0}
-.err{color:#ff9a87;font-size:15px}
-button{font:600 15px "Red Hat Text",sans-serif;background:transparent;color:var(--ink);border:1px solid #3a4a8a;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
-button:hover{border-color:var(--safe)}
-details{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
-summary{cursor:pointer;font-weight:600}
-.f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
-.f span{font-size:14px;color:var(--mute)}
-input{font:600 16px "Red Hat Text",sans-serif;background:#0b1433;color:var(--ink);border:1px solid #3a4a8a;border-radius:10px;padding:8px 10px;width:13em;min-height:42px}
-.skel{color:var(--mute)}
-.bar{margin:22px 0 0}
-.fill{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
-.end{position:absolute;right:0;top:-6px;bottom:-6px;width:4px;border-radius:2px;background:var(--bad)}
-.barlab{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin:6px 0 12px}
-.barlab .lq{color:#ff9a87;white-space:nowrap}
-.money{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 0 4px;border-top:1px solid var(--line)}
-.money>div{display:flex;flex-direction:column;justify-content:flex-end}
-.usd{font:800 24px/1.15 "Red Hat Display",sans-serif;letter-spacing:-.01em;white-space:nowrap}
+:root{color-scheme:dark;--bg:#07080a;--ink:#f3f4f6;--mute:#8a8f99;--line:rgba(255,255,255,.07);--safe:#34d399;--warn:#fbbf24;--bad:#ff5a4a}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:16px/1.45 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1000px;margin:0 auto;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{border-radius:24px;padding:22px;background:linear-gradient(160deg,#17191f 0%,#0d0f13 60%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.asset{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
+.coin{width:22px;height:22px;border-radius:50%;flex:none}
+.st{margin-left:auto;font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px;color:#c9ccd3}
+.dot{width:8px;height:8px;border-radius:50%}
+.row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:16px}
+.hf{font-weight:300;font-size:56px;line-height:1;letter-spacing:-.035em}
+.liq{text-align:right}
+.liq b{display:block;font-weight:500;font-size:26px;letter-spacing:-.02em;white-space:nowrap}
+.sub,.liq span{font-size:13px;color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:#22252c;margin:20px 0 8px;position:relative}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.end{position:absolute;right:-1px;top:-5px;bottom:-5px;width:2px;background:var(--bad);border-radius:1px}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.money b{display:block;font-weight:500;font-size:22px;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
+.time{max-width:1000px;margin:16px auto 0;font-size:12px;text-align:center;color:#5d626c}
+.msg{color:var(--mute);font-size:15px;margin-top:14px}
+.err{color:#ff9a87;font-size:13px;margin-top:6px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<div class="band">
-  <div class="top">
-    <h1>Health factor</h1>
-    <div><span class="upd" id="upd">Загрузка…</span> <button type="button" id="refresh">Обновить</button></div>
-  </div>
-  <div class="grid" id="cards"></div>
-  <details id="set">
-    <summary>Настройки позиций</summary>
-    <form id="cfg">
-      <label class="f"><span>Fluid (Ethereum): номер NFT позиции</span><input id="c-f" inputmode="numeric" autocomplete="off"></label>
-      <label class="f"><span>Jupiter Lend: номер хранилища (vault)</span><input id="c-v" inputmode="numeric" autocomplete="off"></label>
-      <label class="f"><span>Jupiter Lend: номер позиции</span><input id="c-p" inputmode="numeric" autocomplete="off"></label>
-      <p><button type="submit">Сохранить</button></p>
-    </form>
-    <p class="small">Номера хранятся только в этом браузере и в адресе страницы после «#»: личную ссылку никому не пересылай. Адреса кошельков странице не нужны. Статусы: «Безопасно» — HF от 1,40, «Внимание» — от 1,15 до 1,40, «Опасно» — ниже 1,15. Цена ликвидации в SOL и ETH пересчитана через текущий курс JupSOL и wstETH к ним. Цены: оракулы протоколов и Coinbase.</p>
-  </details>
-</div>
+<div class="wrap" id="cards"></div>
+<div class="time" id="upd">обновляю…</div>
 <script type="module">
 const KEY="hf-auto-v1";
 const $=id=>document.getElementById(id);
@@ -90,11 +53,7 @@ function loadCfg(){
   if(h.get("f")||h.get("p")){const c={f:h.get("f")||"",v:h.get("v")||"",p:h.get("p")||""};try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}return c}
   try{return JSON.parse(localStorage.getItem(KEY)||"null")||{}}catch(e){return {}}
 }
-let cfg=loadCfg();
-function fillForm(){$("c-f").value=cfg.f||"";$("c-v").value=cfg.v||"";$("c-p").value=cfg.p||""}
-$("cfg").addEventListener("submit",e=>{e.preventDefault();cfg={f:$("c-f").value.trim(),v:$("c-v").value.trim(),p:$("c-p").value.trim()};
-  try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(_){}
-  history.replaceState(null,"","#"+new URLSearchParams(cfg).toString());run()});
+const cfg=loadCfg();
 
 async function getJSON(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u.split("/")[2]);return r.json()}
 const spot=s=>getJSON(`https://api.coinbase.com/v2/prices/${s}-USD/spot`).then(j=>+j.data.amount);
@@ -102,9 +61,7 @@ const spot=s=>getJSON(`https://api.coinbase.com/v2/prices/${s}-USD/spot`).then(j
 async function fluid(){
   const j=await getJSON(`https://api.fluid.instadapp.io/v2/1/nfts/${encodeURIComponent(cfg.f)}`);
   const v=j.vault, sd=+v.supplyToken.token0.decimals, bd=+v.borrowToken.token0.decimals;
-  return {col:+j.supply/10**sd,debt:+j.borrow/10**bd,lt:+v.liquidationThreshold/1e4,
-    oracle:+v.oraclePriceLiquidate/10**(27-sd+bd),lst:v.supplyToken.token0.symbol,debtSym:v.borrowToken.token0.symbol,
-    where:`Fluid · ${v.supplyToken.token0.symbol} / ${v.borrowToken.token0.symbol} · NFT #${j.id}`,liquidated:j.isLiquidated};
+  return {col:+j.supply/10**sd,debt:+j.borrow/10**bd,lt:+v.liquidationThreshold/1e4,oracle:+v.oraclePriceLiquidate/10**(27-sd+bd)};
 }
 let jupMod;
 async function jupiter(){
@@ -112,52 +69,44 @@ async function jupiter(){
   const [vaults,mod]=await Promise.all([getJSON("https://lite-api.jup.ag/lend/v1/borrow/vaults"),jupMod||(jupMod=import("./jupread.js"))]);
   const v=vaults.find(x=>+x.id===vid); if(!v) throw new Error("хранилище не найдено");
   const r=await mod.readJupiter({vaultId:vid,positionId:pid,rpc:"https://solana-rpc.publicnode.com"});
-  return {col:+r.colRaw9/1e9,debt:+r.debtRaw9/1e9,lt:+v.liquidationThreshold/1e3,oracle:+v.oraclePrice/1e15,
-    lst:v.supplyToken.symbol,debtSym:v.borrowToken.symbol,where:`Jupiter Lend · ${v.supplyToken.symbol} / ${v.borrowToken.symbol} · Vault #${vid} · #${pid}`,liquidated:r.liquidated};
+  return {col:+r.colRaw9/1e9,debt:+r.debtRaw9/1e9,lt:+v.liquidationThreshold/1e3,oracle:+v.oraclePrice/1e15};
 }
-const tone=hf=>hf<1.15?["var(--bad)","Опасно"]:hf<1.4?["var(--warn)","Внимание"]:["var(--safe)","Безопасно"];
+const tone=hf=>hf<1.15?["var(--bad)","#ff5a4a","Опасно"]:hf<1.4?["var(--warn)","#fbbf24","Внимание"]:["var(--safe)","#34d399","Безопасно"];
+const COIN={SOL:"linear-gradient(135deg,#9945ff,#14f195)",ETH:"linear-gradient(135deg,#8ea2ff,#3c3c3d)"};
+const head=(base,right)=>`<div class="asset"><i class="coin" style="background:${COIN[base]}"></i>${base}${right||""}</div>`;
 
 function card(base,st){
-  if(st.err) return `<div class="card"><div class="head"><div class="name">${base}</div></div><p class="err">Не удалось загрузить: ${esc(st.err)}</p><p class="small">Нажми «Обновить» через минуту. Если повторяется, проверь «Настройки позиций».</p></div>`;
-  if(!st.d) return `<div class="card"><div class="head"><div class="name">${base}</div></div><p class="skel">Загружаю данные из сети…</p></div>`;
+  if(st.err&&!st.d) return `<div class="card">${head(base)}<p class="msg">Нет данных, попробую снова через минуту.</p><p class="err">${esc(st.err)}</p></div>`;
+  if(!st.d) return `<div class="card">${head(base)}<p class="msg">Загружаю…</p></div>`;
   const d=st.d, P=st.spot;
   const hf=d.col*d.oracle*d.lt/d.debt, liqLst=d.debt/(d.col*d.lt), ratio=d.oracle/P, liq=liqLst/ratio, drop=1-liq/P;
-  const [col,word]=tone(hf), max=Math.max(P,liq)*1.12, lp=liq/max*100, np=P/max*100, dec=liq<200?2:0;
+  const [col,hex,word]=tone(hf), load=100/hf, dec=liq<200?2:0;
   return `<div class="card">
-    <div class="head"><div class="name">${base}</div><div class="where">${esc(d.where)}</div></div>
-    <div class="nums">
-      <div><div class="lab">Health factor</div><div class="hf" style="color:${col}">${fmt(hf,2)}</div><span class="tag" style="background:${col}">${word}</span></div>
-      <div><div class="lab">HF = 1 при цене ${base}</div><div class="liq">${fmt(liq,dec)} $</div>
-        <div class="note">${drop>0?"до неё −"+fmt(drop*100,1)+"%":"цена ниже ликвидации"}</div></div>
-    </div>
-    <div class="bar" aria-hidden="true">
-      <div class="fill" style="width:${Math.min(100,100/hf).toFixed(2)}%;background:${col}"></div>
-      <div class="end"></div>
-    </div>
-    <div class="barlab"><span>нагрузка ${fmt(100/hf,0)}% · цена ${base} ${fmt(P,dec)} $</span><span class="lq">ликвидация</span></div>
+    ${head(base,`<span class="st"><i class="dot" style="background:${col};box-shadow:0 0 10px ${hex}"></i>${word}</span>`)}
+    <div class="row"><div class="hf" style="color:${col}">${fmt(hf,2)}</div>
+      <div class="liq"><span>ликвидация</span><b>${fmt(liq,dec)} $</b><span>${drop>0?"до неё −"+fmt(drop*100,1)+"%":"цена ниже ликвидации"}</span></div></div>
+    <div class="bar"><div class="fill" style="width:${Math.min(100,load).toFixed(2)}%;background:linear-gradient(90deg,${hex}55,${hex});box-shadow:0 0 12px ${hex}66"></div><div class="end"></div></div>
+    <div class="sub">нагрузка ${fmt(load,0)}% · ${base} ${fmt(P,dec)} $</div>
     <div class="money">
-      <div><div class="lab">Стоимость залога сегодня</div><div class="usd">${fmt(d.col*d.oracle,0)} $</div><div class="note">≈ ${fmt(d.col*d.oracle/P,2)} ${base}</div></div>
-      <div><div class="lab">Долг сегодня</div><div class="usd">${fmt(d.debt,0)} $</div><div class="note">${fmt(d.debt,2)} ${esc(d.debtSym)}</div></div>
+      <div><span class="sub">Залог</span><b>${fmt(d.col*d.oracle,0)} $</b><span class="sub">≈ ${fmt(d.col*d.oracle/P,2)} ${base}</span></div>
+      <div><span class="sub">Долг</span><b>${fmt(d.debt,0)} $</b></div>
     </div>
-    <p class="small">Порог ликвидации ${fmt(d.lt*100,0)}%</p>
   </div>`;
 }
 const S={sol:{},eth:{}};
-function render(){$("cards").innerHTML=card("SOL",S.sol)+card("ETH",S.eth)}
+const render=()=>{$("cards").innerHTML=card("SOL",S.sol)+card("ETH",S.eth)};
 let busy=false;
 async function run(){
-  if(busy)return; busy=true; $("upd").textContent="Обновляю…";
-  if(!cfg.f||!cfg.p||!cfg.v){$("set").open=true;fillForm();$("cards").innerHTML='<div class="card"><p>Заполни «Настройки позиций» ниже и нажми «Сохранить».</p></div>';$("upd").textContent="";busy=false;return}
-  render();
+  if(!cfg.f||!cfg.v||!cfg.p){$("cards").innerHTML='<div class="card"><p class="msg">Открой эту страницу по своей личной ссылке (с номерами позиций после «#»).</p></div>';$("upd").textContent="";return}
+  if(busy)return; busy=true; $("upd").textContent="обновляю…"; render();
   const job=async(k,sym,fn)=>{try{const [p,d]=await Promise.all([spot(sym),fn()]);S[k]={spot:p,d}}catch(e){S[k]={...S[k],err:e.message||String(e)}}render()};
   await Promise.all([job("sol","SOL",jupiter),job("eth","ETH",fluid)]);
-  $("upd").textContent="Обновлено "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+  $("upd").textContent="обновлено "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
   busy=false;
 }
-$("refresh").addEventListener("click",()=>{S.sol={};S.eth={};run()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")run()});
 setInterval(()=>{if(document.visibilityState==="visible")run()},120000);
-fillForm(); run();
+run();
 </script>
 </body>
 </html>
