@@ -49,6 +49,11 @@ body{font:16px/1.45 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-heigh
 .time{color:#9ca3af}
 .err{color:#c53030}
 }
+.lc{color:var(--c)}
+.pair{display:flex;align-items:baseline;gap:8px;justify-content:flex-end;white-space:nowrap}
+.pair b{display:inline}
+.pair i{font-style:normal;color:var(--mute);font-size:18px}
+.pair .now{font-size:20px;font-weight:400;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -67,7 +72,9 @@ function loadCfg(){
 }
 const cfg=loadCfg();
 
-async function getJSON(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u.split("/")[2]);return r.json()}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function retry(fn,tries=3){for(let i=0;;i++){try{return await fn()}catch(e){if(i>=tries-1)throw e;await sleep(2500*(i+1))}}}
+async function getJSON(u){return retry(async()=>{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u.split("/")[2]);return r.json()})}
 const spot=s=>getJSON(`https://api.coinbase.com/v2/prices/${s}-USD/spot`).then(j=>+j.data.amount);
 
 async function fluid(){
@@ -80,7 +87,7 @@ async function jupiter(){
   const vid=+cfg.v,pid=+cfg.p;
   const [vaults,mod]=await Promise.all([getJSON("https://lite-api.jup.ag/lend/v1/borrow/vaults"),jupMod||(jupMod=import("./jupread.js"))]);
   const v=vaults.find(x=>+x.id===vid); if(!v) throw new Error("хранилище не найдено");
-  const r=await mod.readJupiter({vaultId:vid,positionId:pid,rpc:"https://solana-rpc.publicnode.com"});
+  const r=await retry(()=>mod.readJupiter({vaultId:vid,positionId:pid,rpc:"https://solana-rpc.publicnode.com"}));
   return {col:+r.colRaw9/1e9,debt:+r.debtRaw9/1e9,lt:+v.liquidationThreshold/1e3,oracle:+v.oraclePrice/1e15};
 }
 const tone=hf=>hf<1.15?["t-bad","Опасно"]:hf<1.4?["t-warn","Внимание"]:["t-safe","Безопасно"];
@@ -96,9 +103,8 @@ function card(base,st){
   return `<div class="card ${cls}">
     ${head(base,`<span class="st"><i class="dot"></i>${word}</span>`)}
     <div class="row"><div class="hf">${fmt(hf,2)}</div>
-      <div class="liq"><span>ликвидация</span><b>${fmt(liq,dec)} $</b><span>${drop>0?"до неё −"+fmt(drop*100,1)+"%":"цена ниже ликвидации"}</span></div></div>
+      <div class="liq"><div class="pair"><b class="now">${fmt(P,dec)} $</b><i>→</i><b class="lc">${fmt(liq,dec)} $</b></div><span>${drop>0?"запас −"+fmt(drop*100,1)+"%":"цена ниже ликвидации"}</span></div></div>
     <div class="bar"><div class="fill" style="width:${Math.min(100,load).toFixed(2)}%"></div><div class="end"></div></div>
-    <div class="sub">нагрузка ${fmt(load,0)}% · ${base} ${fmt(P,dec)} $</div>
     <div class="money">
       <div><span class="sub">Залог</span><b>${fmt(d.col*d.oracle,0)} $</b><span class="sub">≈ ${fmt(d.col*d.oracle/P,2)} ${base}</span></div>
       <div><span class="sub">Долг</span><b>${fmt(d.debt,0)} $</b></div>
