@@ -56,6 +56,9 @@ input{font:600 16px "Red Hat Text",sans-serif;background:#0b1433;color:var(--ink
 .end{position:absolute;right:0;top:-6px;bottom:-6px;width:4px;border-radius:2px;background:var(--bad)}
 .barlab{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin:6px 0 12px}
 .barlab .lq{color:#ff9a87;white-space:nowrap}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 0 4px;border-top:1px solid var(--line)}
+.money>div{display:flex;flex-direction:column;justify-content:flex-end}
+.usd{font:800 24px/1.15 "Red Hat Display",sans-serif;letter-spacing:-.01em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -132,8 +135,11 @@ function card(base,st){
       <div class="end"></div>
     </div>
     <div class="barlab"><span>нагрузка ${fmt(100/hf,0)}% · цена ${base} ${fmt(P,dec)} $</span><span class="lq">ликвидация</span></div>
-    <p class="small">Залог ${fmt(d.col,d.col<100?3:2)} ${esc(d.lst)} · долг ${fmt(d.debt,0)} ${esc(d.debtSym)} · порог ${fmt(d.lt*100,0)}%</p>
-    <p class="small">Ликвидация в ${esc(d.lst)}: ${fmt(liqLst,2)} $ (сейчас ${fmt(d.oracle,2)} $, 1 ${esc(d.lst)} = ${fmt(ratio,4)} ${base})${d.liquidated?" · <b>позиция частично ликвидирована</b>":""}</p>
+    <div class="money">
+      <div><div class="lab">Стоимость залога сегодня</div><div class="usd">${fmt(d.col*d.oracle,0)} $</div><div class="note">≈ ${fmt(d.col*d.oracle/P,2)} ${base}</div></div>
+      <div><div class="lab">Долг сегодня</div><div class="usd">${fmt(d.debt,0)} $</div><div class="note">${fmt(d.debt,2)} ${esc(d.debtSym)}</div></div>
+    </div>
+    <p class="small">Порог ликвидации ${fmt(d.lt*100,0)}%</p>
   </div>`;
 }
 const S={sol:{},eth:{}};
