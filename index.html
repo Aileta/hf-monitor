@@ -7,14 +7,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Health factor">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#07080a">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07080a">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#07080a;--ink:#f3f4f6;--mute:#8a8f99;--line:rgba(255,255,255,.07);--safe:#34d399;--warn:#fbbf24;--bad:#ff5a4a}
+:root{color-scheme:light dark;--bg:#07080a;--ink:#f3f4f6;--mute:#8a8f99;--line:rgba(255,255,255,.07);--safe:#34d399;--warn:#fbbf24;--bad:#ff5a4a}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{background:var(--bg);color:var(--ink)}
 body{font:16px/1.45 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -23,20 +24,31 @@ body{font:16px/1.45 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-heigh
 .asset{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
 .coin{width:22px;height:22px;border-radius:50%;flex:none}
 .st{margin-left:auto;font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px;color:#c9ccd3}
-.dot{width:8px;height:8px;border-radius:50%}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.t-safe{--c:var(--safe)}.t-warn{--c:var(--warn)}.t-bad{--c:var(--bad)}
 .row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:16px}
-.hf{font-weight:300;font-size:56px;line-height:1;letter-spacing:-.035em}
+.hf{color:var(--c);font-weight:300;font-size:56px;line-height:1;letter-spacing:-.035em}
 .liq{text-align:right}
 .liq b{display:block;font-weight:500;font-size:26px;letter-spacing:-.02em;white-space:nowrap}
 .sub,.liq span{font-size:13px;color:var(--mute)}
 .bar{height:6px;border-radius:3px;background:#22252c;margin:20px 0 8px;position:relative}
-.fill{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 35%,transparent),var(--c));box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent)}
 .end{position:absolute;right:-1px;top:-5px;bottom:-5px;width:2px;background:var(--bad);border-radius:1px}
 .money{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .money b{display:block;font-weight:500;font-size:22px;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
 .time{max-width:1000px;margin:16px auto 0;font-size:12px;text-align:center;color:#5d626c}
 .msg{color:var(--mute);font-size:15px;margin-top:14px}
 .err{color:#ff9a87;font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+@media (prefers-color-scheme: light){
+:root{--bg:#ffffff;--ink:#0b0d12;--mute:#6b7280;--line:#e7e8ec;--safe:#0a8f5a;--warn:#b7791f;--bad:#c53030}
+.card{background:none;border:0;border-top:2px solid var(--ink);border-radius:0;box-shadow:none;padding:20px 4px 22px}
+.st{color:var(--c)}
+.dot{box-shadow:none}
+.bar{height:3px;border-radius:0;background:var(--line)}
+.fill{background:var(--c);box-shadow:none;border-radius:0}
+.time{color:#9ca3af}
+.err{color:#c53030}
+}
 </style>
 </head>
 <body>
@@ -71,7 +83,7 @@ async function jupiter(){
   const r=await mod.readJupiter({vaultId:vid,positionId:pid,rpc:"https://solana-rpc.publicnode.com"});
   return {col:+r.colRaw9/1e9,debt:+r.debtRaw9/1e9,lt:+v.liquidationThreshold/1e3,oracle:+v.oraclePrice/1e15};
 }
-const tone=hf=>hf<1.15?["var(--bad)","#ff5a4a","Опасно"]:hf<1.4?["var(--warn)","#fbbf24","Внимание"]:["var(--safe)","#34d399","Безопасно"];
+const tone=hf=>hf<1.15?["t-bad","Опасно"]:hf<1.4?["t-warn","Внимание"]:["t-safe","Безопасно"];
 const COIN={SOL:"linear-gradient(135deg,#9945ff,#14f195)",ETH:"linear-gradient(135deg,#8ea2ff,#3c3c3d)"};
 const head=(base,right)=>`<div class="asset"><i class="coin" style="background:${COIN[base]}"></i>${base}${right||""}</div>`;
 
@@ -80,12 +92,12 @@ function card(base,st){
   if(!st.d) return `<div class="card">${head(base)}<p class="msg">Загружаю…</p></div>`;
   const d=st.d, P=st.spot;
   const hf=d.col*d.oracle*d.lt/d.debt, liqLst=d.debt/(d.col*d.lt), ratio=d.oracle/P, liq=liqLst/ratio, drop=1-liq/P;
-  const [col,hex,word]=tone(hf), load=100/hf, dec=liq<200?2:0;
-  return `<div class="card">
-    ${head(base,`<span class="st"><i class="dot" style="background:${col};box-shadow:0 0 10px ${hex}"></i>${word}</span>`)}
-    <div class="row"><div class="hf" style="color:${col}">${fmt(hf,2)}</div>
+  const [cls,word]=tone(hf), load=100/hf, dec=liq<200?2:0;
+  return `<div class="card ${cls}">
+    ${head(base,`<span class="st"><i class="dot"></i>${word}</span>`)}
+    <div class="row"><div class="hf">${fmt(hf,2)}</div>
       <div class="liq"><span>ликвидация</span><b>${fmt(liq,dec)} $</b><span>${drop>0?"до неё −"+fmt(drop*100,1)+"%":"цена ниже ликвидации"}</span></div></div>
-    <div class="bar"><div class="fill" style="width:${Math.min(100,load).toFixed(2)}%;background:linear-gradient(90deg,${hex}55,${hex});box-shadow:0 0 12px ${hex}66"></div><div class="end"></div></div>
+    <div class="bar"><div class="fill" style="width:${Math.min(100,load).toFixed(2)}%"></div><div class="end"></div></div>
     <div class="sub">нагрузка ${fmt(load,0)}% · ${base} ${fmt(P,dec)} $</div>
     <div class="money">
       <div><span class="sub">Залог</span><b>${fmt(d.col*d.oracle,0)} $</b><span class="sub">≈ ${fmt(d.col*d.oracle/P,2)} ${base}</span></div>
