@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Зал</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Зал">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07080a">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#07080a;--ink:#f3f4f6;--mute:#8a8f99;--line:rgba(255,255,255,.08);--go:#34d399;--chip:#1c1f26;--acc:#e8e9ec;--onGo:#04140d}
+@media (prefers-color-scheme: light){:root{--bg:#fff;--ink:#0b0d12;--mute:#6b7280;--line:#e7e8ec;--go:#0a8f5a;--chip:#f1f2f4;--acc:#0b0d12;--onGo:#fff}}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:15px/1.35 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(28px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+main{max-width:560px;margin:0 auto}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:6px;margin:4px 0 14px}
+.seg button{flex:1;padding:9px 0;border-radius:12px;font-weight:500;color:var(--mute);border:1px solid var(--line)}
+.seg button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.grp{position:relative;padding-left:14px}
+.grp:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;border-radius:2px;background:var(--line)}
+.ex{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.n{font-weight:500}
+.w{font-weight:300;font-size:26px;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.w small{font-size:13px;color:var(--mute);margin-left:2px;letter-spacing:0}
+.sets{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
+.sets i{font-style:normal;min-width:28px;height:26px;padding:0 4px;display:grid;place-items:center;border-radius:8px;background:var(--chip);font-size:14px;font-weight:500}
+.sets i.nx{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.sets i.top{color:var(--go)}
+.sets i.rp{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
+.sets em{font-style:normal;font-size:12px;color:var(--mute);margin-left:3px}
+.btn{width:54px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:600;border:1px solid var(--line);white-space:nowrap}
+.btn.go{background:var(--go);color:var(--onGo);border-color:var(--go)}
+.btn.ok{color:var(--go);border-color:transparent;font-size:19px}
+.btn.eq{color:var(--mute);border-color:transparent;font-weight:400;cursor:default}
+.pm{display:flex;gap:6px}.pm .btn{width:44px}
+.wf{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:5px;letter-spacing:0}
+.grp{transition:opacity .2s}
+.grp.done{opacity:.35}
+.grp:not(.cur):not(.done){opacity:.55}
+.grp.cur{background:#1e2129;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:2px 14px 2px 16px;margin:6px 0;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.grp.cur:before{display:none}
+.grp.cur .ex:last-child{border-bottom:0}
+@media (prefers-color-scheme: light){.grp.cur{background:#fff;border-color:#e7e8ec;box-shadow:0 8px 28px rgba(15,20,30,.12)}}
+.cardio{margin-top:8px;padding-left:14px}.cardio .ex{border-bottom:0}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;display:none}
+.toast.on{display:block}
+</style>
+</head>
+<body>
+<main>
+<div class="seg" id="seg"><button data-d="1">День 1</button><button data-d="2">День 2</button></div>
+<div id="list"></div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+// Программа: [id, название, вес, повторы, от, до, шаг веса, флаги]
+// флаги: rp — последний подход через отдых-паузу (+½), max — на максимум, same — как в дне 1
+const X=(id,n,w,r,lo,hi,inc,f={})=>({id,n,w,r,lo,hi,inc,...f});
+const PROG={
+1:{groups:[
+  [X("hmPress","Жим в хаммере",40,[9,8,8],8,10,1.25,{full:"x2"}),X("hmRow","Тяга в хаммере",40,[9,8,8],8,10,1.25,{rp:1,full:"x2"})],
+  [X("hip","Ягодичный мостик",47,[11,11,11],9,12,2.5,{full:"bar"}),X("dips","Брусья",12,[12,11],9,12,2.5),X("chin","Подтягивания обратным",0,[12],0,0,0,{max:1})],
+  [X("legPress","Жим ногами",75,[11,11,11],10,12,5,{full:"x2"}),X("legCurl","Сгибание ног",50,[11,11,11],10,12,2.5,{rp:1})],
+  [X("lat","Махи в стороны",8,[13,13,13],10,15,1),X("calf","Икры стоя",45,[13,13,13],10,15,2.5,{full:"x2"})],
+  [X("abs","Пресс",60,[12,12,12],10,15,2.5),X("rear","Задняя дельта",8,[13,13],10,15,1)],
+  [X("bi","Бицепс",20,[10,10],8,12,2),X("tri","Трицепс",25,[10,10],8,12,2)]],
+  cardio:{id:"cardio1",n:"Кардио",min:25}},
+2:{groups:[
+  [X("squat","Присед",32,[9,9,9],8,10,2.5,{full:"bar"})],
+  [X("rdl","Румынская тяга",25,[11,11,11],10,12,1.25,{full:"bar"}),X("legExt","Разгибание ног",55,[11,11,11],10,12,2.5,{rp:1})],
+  [X("incDb","Жим гантелей на наклонной",28,[12,12,12],10,12,2.5),X("pulldown","Вертикальная тяга",60,[12,12,12],10,12,5)],
+  [X("soleus","Камбаловидные",70,[11,11,11],10,15,2.5,{rp:1,full:"x2"}),{same:"dips"},{same:"chin"}],
+  [{same:"abs",rp:1},{same:"lat",rp:1}],
+  [{same:"bi",rp:1},{same:"tri",rp:1}]],
+  cardio:{id:"cardio2",n:"Кардио",min:25}}};
+const BASE={};for(const d of [1,2])for(const g of PROG[d].groups)for(const e of g)if(e.id)BASE[e.id]=e;
+
+const KEY="gym-v1";
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+S=S||{};S.ex=S.ex||{};S.done=S.done||{};S.log=S.log||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cur=id=>{const b=BASE[id],s=S.ex[id];return {...b,w:s?s.w:b.w,r:s?[...s.r]:[...b.r]}};
+const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
+
+function next(e){ // одна ступень двойной прогрессии
+  if(e.r.every(x=>x>=e.hi))return {w:e.w+e.inc,r:e.r.map(()=>e.lo)};
+  const r=[...e.r];r[r.indexOf(Math.min(...r))]++;return {w:e.w,r};
+}
+function state(e){
+  if(e.max)return {};
+  const top=e.r.every(x=>x>=e.hi);
+  return {top,nx:top?-1:e.r.indexOf(Math.min(...e.r))};
+}
+
+let day=null;
+function pickDay(){ // после тренировки дня N в другой день открывается следующий день
+  if(S.last&&S.last.date===today())return S.last.day;
+  if(S.last)return S.last.day===1?2:1;
+  return 1;
+}
+
+function row(item){
+  const e=cur(item.same||item.id), same=!!item.same, rp=item.rp||e.rp;
+  const st=state(e), doneToday=!same&&S.done[e.id]&&S.done[e.id].date===today();
+  const chips=e.r.map((x,i)=>`<i class="${!same&&!doneToday&&i===st.nx?"nx":""} ${!e.max&&x>=e.hi?"top":""}">${x}</i>`).join("");
+  const rpChip=rp?`<i class="rp">+${Math.round(e.r[e.r.length-1]/2)}</i>`:"";
+  const range=e.max?"макс":e.lo+"–"+e.hi;
+  let btn;
+  const sk=day+':'+e.id, sameDone=same&&S.done[sk]&&S.done[sk].date===today();
+  if(same) btn=sameDone?`<button class="btn ok" data-a="sameUndo" data-id="${e.id}">✓</button>`:`<button class="btn eq" data-a="same" data-id="${e.id}" aria-label="как в день 1">=</button>`;
+  else if(e.max) btn=`<div class="pm"><button class="btn" data-a="minus" data-id="${e.id}" aria-label="минус">−</button><button class="btn" data-a="plus" data-id="${e.id}" aria-label="плюс">+</button></div>`;
+  else if(doneToday) btn=`<button class="btn ok" data-a="undo" data-id="${e.id}" aria-label="отменить">✓</button>`;
+  else btn=`<button class="btn ${st.top?"go":""}" data-a="step" data-id="${e.id}">+${st.top?fmt(e.inc):"1"}</button>`;
+  const fw=e.full==='bar'?e.w*2+20:e.full==='x2'?e.w*2:0;
+  const w=e.w?`<span class="w">${fmt(e.w)}<small>кг</small>${fw?`<span class="wf">${fmt(fw)} кг</span>`:''}</span>`:`<span class="w">—</span>`;
+  return `<div class="ex">${w}<div><div class="n">${e.n}</div><div class="sets">${chips}${rpChip}<em>${range}</em></div></div>${btn}</div>`;
+}
+function itemDone(it){const t=today();if(it.same){const k=day+':'+it.same;return S.done[k]&&S.done[k].date===t}const e=BASE[it.id];if(e.max)return true;return S.done[it.id]&&S.done[it.id].date===t}
+function groupDone(g){return g.every(itemDone)}
+function focusIdx(P){const m=S.focus&&S.focus.date===today()&&S.focus.day===day?S.focus.g:0;for(let i=m;i<P.groups.length;i++)if(!groupDone(P.groups[i]))return i;return -1}
+function cardioRow(c){const m=S.ex[c.id]?S.ex[c.id].min:c.min;return `<div class="cardio"><div class="ex"><span class="w">${m}<small>мин</small></span><div class="n">${c.n}</div><div class="pm"><button class="btn" data-a="cmin" data-id="${c.id}" aria-label="минус минута">−</button><button class="btn" data-a="cplus" data-id="${c.id}" aria-label="плюс минута">+</button></div></div></div>`}
+function render(){
+  for(const b of document.querySelectorAll("#seg button"))b.classList.toggle("on",+b.dataset.d===day);
+  const P=PROG[day];
+  const f=focusIdx(P);
+  document.getElementById("list").innerHTML=P.groups.map((g,i)=>`<div class="grp ${groupDone(g)?'done':i===f?'cur':''}" data-g="${i}">${g.map(row).join("")}</div>`).join("")+cardioRow(P.cardio);
+}
+let tt;function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2200)}
+
+document.getElementById("seg").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;day=+b.dataset.d;render()});
+document.getElementById("list").addEventListener("click",ev=>{
+  const b=ev.target.closest("button[data-a]");
+  if(!b){const g=ev.target.closest('.grp');if(g){S.focus={day,date:today(),g:+g.dataset.g};save();render()}return}
+  const id=b.dataset.id,a=b.dataset.a,t=today();
+  if(a==="cmin"||a==="cplus"){const c=PROG[day].cardio,m=S.ex[id]?S.ex[id].min:c.min;const n=Math.max(0,m+(a==="cplus"?1:-1));S.ex[id]={min:n};S.log.push({t:Date.now(),id,min:n});S.last={day,date:t};save();render();return}
+  const e=cur(id);
+  if(a==="step"){const n=next(e);S.done[id]={date:t,prev:{w:e.w,r:e.r}};S.ex[id]=n;S.log.push({t:Date.now(),id,w:n.w,r:n.r});if(n.w!==e.w)toast(`${e.n}: ${fmt(n.w)} кг`)}
+  else if(a==="undo"){const p=S.done[id].prev;S.ex[id]={w:p.w,r:p.r};delete S.done[id];S.log.push({t:Date.now(),id,undo:1,w:p.w,r:p.r})}
+  else if(a==="same"){S.done[day+':'+id]={date:t}}
+  else if(a==="sameUndo"){delete S.done[day+':'+id]}
+  else if(a==="plus"||a==="minus"){const r=[Math.max(0,e.r[0]+(a==="plus"?1:-1))];S.ex[id]={w:e.w,r};S.log.push({t:Date.now(),id,w:e.w,r})}
+  S.last={day,date:t};save();render();
+});
+day=pickDay();render();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(!S.last||S.last.date!==today()){day=pickDay();render()}}});
+</script>
+</body>
+</html>
