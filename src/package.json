@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild jupread.mjs --bundle --format=esm --platform=browser --minify --outfile=../jupread.js --define:process.env.NODE_ENV='\"production\"' --alias:fs=./stub.js --alias:path=./stub.js --alias:os=./stub.js --alias:crypto=./stub.js --alias:process=./proc.js --inject:./proc-inject.js"
+  },
+  "dependencies": { "@jup-ag/lend": "1.0.0", "buffer": "^6.0.3" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
