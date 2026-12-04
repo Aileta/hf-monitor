@@ -85,7 +85,7 @@ const PROG={
   [X("legPress","Жим ногами",75,[11,11,11],9,12,5,{full:"x2"}),X("legCurl","Сгибание ног",50,[11,11,11],9,12,2.5)],
   [X("lat","Махи в стороны",8,[13,13,13,12],10,15,1),X("calf","Икры стоя",45,[13,13,13],10,15,2.5,{full:"x2"})],
   [X("abs","Пресс",60,[12,12,12],10,15,2.5),X("rear","Задняя дельта",8,[13,13],10,15,1)],
-  [X("bi","Бицепс",20,[10,10],8,12,2.5),X("tri","Трицепс",25,[10,10],8,12,2.5)]],
+  [X("bi","Бицепс",25,[10,10],8,12,2.5),X("tri","Трицепс",25,[10,10],8,12,2.5)]],
   cardio:{id:"cardio1",n:"Кардио",min:25}},
 2:{groups:[
   [X("squat","Присед",32,[9,9,9],7,10,2.5,{full:"bar"})],
@@ -101,6 +101,9 @@ const KEY="gym-v1";
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
 S=S||{};S.ex=S.ex||{};S.done=S.done||{};S.log=S.log||[];
+// разовые правки веса по просьбе: применяются один раз, повторы не трогаем
+if(!S.mig)S.mig={};
+if(!S.mig.bi25){if(S.ex.bi)S.ex.bi.w=25;S.mig.bi25=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cur=id=>{const b=BASE[id],s=S.ex[id];let r=s?[...s.r]:[...b.r];if(r.length<b.r.length)r=r.concat(b.r.slice(r.length));return {...b,w:s?s.w:b.w,r}};
 const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
