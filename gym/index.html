@@ -46,9 +46,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wf{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:5px;letter-spacing:0}
 .grp{transition:opacity .2s}
 .grp.done{opacity:.4}
-.grp.mini{display:flex;align-items:center;gap:10px;padding:12px 0 12px 14px;border-bottom:1px solid var(--line);font-size:15px;font-weight:500;color:var(--ink);cursor:pointer}
-.grp.mini.mini.mini{opacity:1}
-.grp.mini svg{color:var(--mute)}
+.grp.mini{display:flex;align-items:center;gap:10px;padding:12px 0 12px 14px;border-bottom:1px solid var(--line);font-size:15.5px;letter-spacing:-.02em;font-weight:500;color:var(--ink);cursor:pointer}
+.grp.mini.mini.mini{opacity:.85}
+.grp.mini svg{color:var(--ink);flex:none}
 .grp.mini:before{background:var(--go);top:10px;bottom:10px}
 .grp.mini b{color:var(--go);font-weight:600}
 .grp.mini span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -143,7 +143,7 @@ function groupDone(g){return g.every(itemDone)}
 function focusIdx(P){const F=S.focus&&S.focus.date===today()&&S.focus.day===day?S.focus:null,m=F?F.g:0;if(m>=P.groups.length)return P.groups.length;if(F&&F.pin)return m;for(let i=m;i<P.groups.length;i++)if(!groupDone(P.groups[i]))return i;return P.groups.length}
 function cardioRow(c){if(c.iv)return ivRow(c);const m=S.ex[c.id]?S.ex[c.id].min:c.min;return `<div class="grp cardio ${focusIdx(PROG[day])===PROG[day].groups.length?'cur':''}" data-g="${PROG[day].groups.length}"><div class="ex"><span class="w">${m}<small>мин</small></span><div class="n">${c.n}</div><div class="pm"><button class="btn" data-a="cmin" data-id="${c.id}" aria-label="минус минута">−</button><button class="btn" data-a="cplus" data-id="${c.id}" aria-label="плюс минута">+</button></div></div></div>`}
 function ivRow(c){const k=S.ex[c.id]&&S.ex[c.id].iv?S.ex[c.id].iv:c.iv,G=PROG[day].groups.length;return `<div class="grp cardio ${focusIdx(PROG[day])===G?'cur':''}" data-g="${G}"><div class="ex"><span class="w">${k}<small>×4</small></span><div><div class="n">${c.n}</div><div class="ivs">4 работа, 3 легко<br>разминка 5, пульс 148–160</div></div><div class="pm"><button class="btn" data-a="imin" data-id="${c.id}" aria-label="минус отрезок">−</button><button class="btn" data-a="iplus" data-id="${c.id}" aria-label="плюс отрезок">+</button></div></div></div>`}
-function miniRow(g,i){const names=g.map(it=>BASE[it.same||it.id].n).join(" · ");return `<div class="grp mini" data-g="${i}" role="button" aria-label="Открыть пару: ${names}"><b>✓</b><span>${names}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>`}
+function miniRow(g,i){const names=g.map(it=>BASE[it.same||it.id].n).join(" · ");return `<div class="grp mini" data-g="${i}" role="button" aria-label="Открыть пару: ${names}"><b>✓</b><span>${names}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>`}
 function render(){
   for(const b of document.querySelectorAll("#seg button"))b.classList.toggle("on",+b.dataset.d===day);
   const P=PROG[day];
