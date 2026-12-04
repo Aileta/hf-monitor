@@ -46,6 +46,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wf{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:5px;letter-spacing:0}
 .grp{transition:opacity .2s}
 .grp.done{opacity:.4}
+.grp.mini{display:flex;align-items:center;gap:10px;padding:12px 0 12px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute);cursor:pointer;opacity:1}
+.grp.mini:before{background:var(--go);top:10px;bottom:10px}
+.grp.mini b{color:var(--go);font-weight:600}
+.grp.mini span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grp:not(.cur):not(.done){opacity:.85}
 .seg button.on{background:linear-gradient(135deg,#34d399,#0e7490);border-color:transparent;color:#fff}
 .grp.cur{background:linear-gradient(135deg,rgba(52,211,153,.22),rgba(14,116,144,.28)),#15181e;border:1px solid rgba(52,211,153,.25);border-radius:18px;padding:2px 14px 2px 16px;margin:6px 0;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -134,25 +138,27 @@ function row(item){
 }
 function itemDone(it){const t=today();if(it.same){const k=day+':'+it.same;return S.done[k]&&S.done[k].date===t}const e=BASE[it.id];if(e.max)return true;return S.done[it.id]&&S.done[it.id].date===t}
 function groupDone(g){return g.every(itemDone)}
-function focusIdx(P){const m=S.focus&&S.focus.date===today()&&S.focus.day===day?S.focus.g:0;if(m>=P.groups.length)return P.groups.length;for(let i=m;i<P.groups.length;i++)if(!groupDone(P.groups[i]))return i;return P.groups.length}
+function focusIdx(P){const F=S.focus&&S.focus.date===today()&&S.focus.day===day?S.focus:null,m=F?F.g:0;if(m>=P.groups.length)return P.groups.length;if(F&&F.pin)return m;for(let i=m;i<P.groups.length;i++)if(!groupDone(P.groups[i]))return i;return P.groups.length}
 function cardioRow(c){if(c.iv)return ivRow(c);const m=S.ex[c.id]?S.ex[c.id].min:c.min;return `<div class="grp cardio ${focusIdx(PROG[day])===PROG[day].groups.length?'cur':''}" data-g="${PROG[day].groups.length}"><div class="ex"><span class="w">${m}<small>мин</small></span><div class="n">${c.n}</div><div class="pm"><button class="btn" data-a="cmin" data-id="${c.id}" aria-label="минус минута">−</button><button class="btn" data-a="cplus" data-id="${c.id}" aria-label="плюс минута">+</button></div></div></div>`}
 function ivRow(c){const k=S.ex[c.id]&&S.ex[c.id].iv?S.ex[c.id].iv:c.iv,G=PROG[day].groups.length;return `<div class="grp cardio ${focusIdx(PROG[day])===G?'cur':''}" data-g="${G}"><div class="ex"><span class="w">${k}<small>×4</small></span><div><div class="n">${c.n}</div><div class="ivs">4 работа, 3 легко<br>разминка 5, пульс 148–160</div></div><div class="pm"><button class="btn" data-a="imin" data-id="${c.id}" aria-label="минус отрезок">−</button><button class="btn" data-a="iplus" data-id="${c.id}" aria-label="плюс отрезок">+</button></div></div></div>`}
+function miniRow(g,i){const names=g.map(it=>BASE[it.same||it.id].n).join(" · ");return `<div class="grp mini" data-g="${i}" role="button" aria-label="Открыть пару: ${names}"><b>✓</b><span>${names}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>`}
 function render(){
   for(const b of document.querySelectorAll("#seg button"))b.classList.toggle("on",+b.dataset.d===day);
   const P=PROG[day];
   const f=focusIdx(P);
-  document.getElementById("list").innerHTML=P.groups.map((g,i)=>`<div class="grp ${groupDone(g)?'done':i===f?'cur':''}" data-g="${i}">${g.map(row).join("")}</div>`).join("")+cardioRow(P.cardio);
+  document.getElementById("list").innerHTML=P.groups.map((g,i)=>i!==f&&groupDone(g)?miniRow(g,i):`<div class="grp ${i===f?'cur':''}" data-g="${i}">${g.map(row).join("")}</div>`).join("")+cardioRow(P.cardio);
 }
 let tt;function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2200)}
 
 document.getElementById("seg").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;day=+b.dataset.d;render()});
 document.getElementById("list").addEventListener("click",ev=>{
   const b=ev.target.closest("button[data-a]");
-  if(!b){const g=ev.target.closest('.grp');if(g){S.focus={day,date:today(),g:+g.dataset.g};save();render()}return}
+  if(!b){const g=ev.target.closest('.grp');if(g){S.focus={day,date:today(),g:+g.dataset.g,pin:1};save();render()}return}
   const id=b.dataset.id,a=b.dataset.a,t=today();
   if(a==="imin"||a==="iplus"){const c=PROG[day].cardio,k=S.ex[id]&&S.ex[id].iv?S.ex[id].iv:c.iv;const n=Math.min(6,Math.max(1,k+(a==="iplus"?1:-1)));S.ex[id]={iv:n};S.log.push({t:Date.now(),id,iv:n});S.last={day,date:t};save();render();return}
   if(a==="cmin"||a==="cplus"){const c=PROG[day].cardio,m=S.ex[id]?S.ex[id].min:c.min;const n=Math.max(0,m+(a==="cplus"?1:-1));S.ex[id]={min:n};S.log.push({t:Date.now(),id,min:n});S.last={day,date:t};save();render();return}
   const e=cur(id);
+  if((a==="step"||a==="same")&&S.focus)delete S.focus.pin;
   if(a==="step"){const n=next(e);S.done[id]={date:t,prev:{w:e.w,r:e.r}};S.ex[id]=n;S.log.push({t:Date.now(),id,w:n.w,r:n.r});if(n.w!==e.w)toast(`${e.n}: ${fmt(n.w)} кг`)}
   else if(a==="undo"){const p=S.done[id].prev;S.ex[id]={w:p.w,r:p.r};delete S.done[id];S.log.push({t:Date.now(),id,undo:1,w:p.w,r:p.r})}
   else if(a==="same"){S.done[day+':'+id]={date:t}}
