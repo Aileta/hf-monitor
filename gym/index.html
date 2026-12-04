@@ -95,7 +95,7 @@ const PROG={
   [X("soleus","Камбаловидные",70,[11,11,11],10,15,2.5,{rp:1,full:"x2"}),{same:"dips"},{same:"chin"}],
   [{same:"abs",rp:1},{same:"lat",rp:1}],
   [{same:"bi",rp:1},{same:"tri",rp:1},{same:"rear",x:1}]],
-  cardio:{id:"cardio2c",n:"Кардио",min:25}}}; // интервалы пока убраны: {id:"cardio2",n:"Интервалы",iv:2}
+  cardio:{id:"cardio1",n:"Кардио",min:25}}}; // кардио общее для обоих дней // интервалы пока убраны: {id:"cardio2",n:"Интервалы",iv:2}
 const BASE={};for(const d of [1,2])for(const g of PROG[d].groups)for(const e of g)if(e.id)BASE[e.id]=e;
 
 const KEY="gym-v1";
@@ -104,6 +104,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
 S=S||{};S.ex=S.ex||{};S.done=S.done||{};S.log=S.log||[];
 // разовые правки веса по просьбе: применяются один раз, повторы не трогаем
 if(!S.mig)S.mig={};
+if(!S.mig.cardio){const L=S.log.filter(x=>(x.id==="cardio1"||x.id==="cardio2c")&&x.min!=null).pop();if(L)S.ex.cardio1={min:L.min};S.mig.cardio=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(!S.mig.bi25){if(S.ex.bi)S.ex.bi.w=25;S.mig.bi25=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cur=id=>{const b=BASE[id],s=S.ex[id];let r=s?[...s.r]:[...b.r];if(r.length<b.r.length)r=r.concat(b.r.slice(r.length));return {...b,w:s?s.w:b.w,r}};
