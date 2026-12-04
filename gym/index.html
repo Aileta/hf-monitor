@@ -76,7 +76,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div class="toast" id="toast"></div>
 <script>
 // Программа: [id, название, вес, повторы, от, до, шаг веса, флаги]
-// флаги: rp — последний подход через отдых-паузу (+½), max — на максимум, same — как в дне 1
+// флаги: rp — последний подход через отдых-паузу (+½), max — на максимум, same — как в дне 1, x — сколько подходов добавить к дню 1
 const X=(id,n,w,r,lo,hi,inc,f={})=>({id,n,w,r,lo,hi,inc,...f});
 const PROG={
 1:{groups:[
@@ -93,7 +93,7 @@ const PROG={
   [X("incDb","Жим гантелей на наклонной",28,[12,12,12],9,12,2),X("pulldown","Вертикальная тяга",60,[12,12,12],9,12,5)],
   [X("soleus","Камбаловидные",70,[11,11,11],10,15,2.5,{rp:1,full:"x2"}),{same:"dips"},{same:"chin"}],
   [{same:"abs",rp:1},{same:"lat",rp:1}],
-  [{same:"bi",rp:1},{same:"tri",rp:1},{same:"rear"}]],
+  [{same:"bi",rp:1},{same:"tri",rp:1},{same:"rear",x:1}]],
   cardio:{id:"cardio2c",n:"Кардио",min:25}}}; // интервалы пока убраны: {id:"cardio2",n:"Интервалы",iv:2}
 const BASE={};for(const d of [1,2])for(const g of PROG[d].groups)for(const e of g)if(e.id)BASE[e.id]=e;
 
@@ -126,6 +126,7 @@ function row(item){
   const e=cur(item.same||item.id), same=!!item.same, rp=item.rp||e.rp;
   const st=state(e), doneToday=!same&&S.done[e.id]&&S.done[e.id].date===today();
   const chips=e.r.map((x,i)=>`<i class="${!same&&!doneToday&&i===st.nx?"nx":""} ${!e.max&&x>=e.hi?"top":""}">${x}</i>`).join("");
+  const xChips=item.x?`<i>${e.r[e.r.length-1]}</i>`.repeat(item.x):""; // x — лишние подходы в этом дне, с цифрой последнего подхода
   const rpChip=rp?`<i class="rp">+${Math.round(e.r[e.r.length-1]/2)}</i>`:"";
   const range=e.max?"макс":e.lo+"–"+e.hi;
   let btn;
@@ -136,7 +137,7 @@ function row(item){
   else btn=`<button class="btn ${st.top?"go":""}" data-a="step" data-id="${e.id}">+${st.top?fmt(e.inc):"1"}</button>`;
   const fw=e.full==='bar'?e.w*2+20:e.full==='x2'?e.w*2:0;
   const w=e.w?`<span class="w">${fmt(e.w)}<small>кг</small>${fw?`<span class="wf">${fmt(fw)} кг</span>`:''}</span>`:`<span class="w">—</span>`;
-  return `<div class="ex">${w}<div><div class="n">${e.n}</div><div class="sets">${chips}${rpChip}<em>${range}</em></div></div>${btn}</div>`;
+  return `<div class="ex">${w}<div><div class="n">${e.n}</div><div class="sets">${chips}${xChips}${rpChip}<em>${range}</em></div></div>${btn}</div>`;
 }
 function itemDone(it){const t=today();if(it.same){const k=day+':'+it.same;return S.done[k]&&S.done[k].date===t}const e=BASE[it.id];if(e.max)return true;return S.done[it.id]&&S.done[it.id].date===t}
 function groupDone(g){return g.every(itemDone)}
