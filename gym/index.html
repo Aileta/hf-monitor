@@ -157,10 +157,10 @@ document.getElementById("list").addEventListener("click",ev=>{
   const b=ev.target.closest("button[data-a]");
   if(!b){const g=ev.target.closest('.grp');if(g){S.focus={day,date:today(),g:+g.dataset.g,pin:1};save();render()}return}
   const id=b.dataset.id,a=b.dataset.a,t=today();
+  {const G=b.closest(".grp");if(G)S.focus={day,date:t,g:+G.dataset.g,pin:1}} // пара остаётся открытой, пока сам не нажмёшь на другую
   if(a==="imin"||a==="iplus"){const c=PROG[day].cardio,k=S.ex[id]&&S.ex[id].iv?S.ex[id].iv:c.iv;const n=Math.min(6,Math.max(1,k+(a==="iplus"?1:-1)));S.ex[id]={iv:n};S.log.push({t:Date.now(),id,iv:n});S.last={day,date:t};save();render();return}
   if(a==="cmin"||a==="cplus"){const c=PROG[day].cardio,m=S.ex[id]?S.ex[id].min:c.min;const n=Math.max(0,m+(a==="cplus"?1:-1));S.ex[id]={min:n};S.log.push({t:Date.now(),id,min:n});S.last={day,date:t};save();render();return}
   const e=cur(id);
-  if((a==="step"||a==="same")&&S.focus)delete S.focus.pin;
   if(a==="step"){const n=next(e);S.done[id]={date:t,prev:{w:e.w,r:e.r}};S.ex[id]=n;S.log.push({t:Date.now(),id,w:n.w,r:n.r});if(n.w!==e.w)toast(`${e.n}: ${fmt(n.w)} кг`)}
   else if(a==="undo"){const p=S.done[id].prev;S.ex[id]={w:p.w,r:p.r};delete S.done[id];S.log.push({t:Date.now(),id,undo:1,w:p.w,r:p.r})}
   else if(a==="same"){S.done[day+':'+id]={date:t}}
