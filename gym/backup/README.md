@@ -4,7 +4,9 @@
 
 **Сохранить (раз в неделю, после тренировки):**
 1. Fit → внизу «Сохранить» → «Сохранить в Файлы» → iCloud Drive.
-2. Дома на Mac: двойной клик по `gym/backup/backup.command`. Он берёт самый свежий `fit-backup-*.json` из iCloud Drive или Загрузок и кладёт в `gym/backup/fit-backup.json` в репозитории.
+2. На Mac — автоматически (один раз включить, см. ниже) или вручную двойным кликом по `gym/backup/backup.command`. Он берёт самый свежий `fit-backup-*.json` из iCloud Drive или Загрузок и кладёт в `gym/backup/fit-backup.json` в репозитории.
+
+**Автоотправка на Mac (включить один раз):** двойной клик по `gym/backup/install-auto.command`. Агент launchd каждые 30 минут и при появлении файла в iCloud Drive запускает `backup.command --auto`: нашёл новый файл — отправил в GitHub и показал уведомление «Копия данных отправлена в GitHub». Лог: `~/Library/Logs/fit-backup.log`. Выключить: `install-auto.command --remove`. Если в логе «Operation not permitted» — дать `/bin/bash` полный доступ к диску (Системные настройки → Конфиденциальность и безопасность → Полный доступ к диску). Mac должен быть включён и в сети, репозиторий склонирован, вход в GitHub для `git push` настроен.
 
 **Восстановить на новом телефоне:** открыть https://aileta.github.io/hf-monitor/gym/ → «Из репозитория». Есть и «Из файла» (файл из «Файлов»).
 
