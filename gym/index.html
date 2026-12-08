@@ -70,12 +70,16 @@ button.w{text-align:left;padding:0;font-size:27px;line-height:1;letter-spacing:-
 .sets i.rpl{box-shadow:inset 0 0 0 1.5px var(--acc),0 0 0 2px #e5484d}
 .sets i.rpl.nx{box-shadow:inset 0 0 0 2.5px var(--acc),0 0 0 2px #e5484d}
 .sets i[data-a]{cursor:pointer}
+.bk{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;align-items:center;margin-top:26px;font-size:13px;color:var(--mute)}
+.bk button{padding:8px 2px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.bk .warn{color:#e5484d}
 </style>
 </head>
 <body>
 <main>
 <div class="seg" id="seg"><button data-d="1">День 1</button><button data-d="2">День 2</button></div>
 <div id="list"></div>
+<div class="bk" id="bk"></div>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -159,6 +163,7 @@ function render(){
   const P=PROG[day];
   const f=focusIdx(P);
   document.getElementById("list").innerHTML=P.groups.map((g,i)=>i!==f&&groupDone(g)?miniRow(g,i):`<div class="grp ${i===f?'cur':''}" data-g="${i}">${g.map(row).join("")}</div>`).join("")+cardioRow(P.cardio);
+  bkRender();
 }
 let tt;function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2200)}
 
@@ -180,6 +185,32 @@ document.getElementById("list").addEventListener("click",ev=>{
   else if(a==="plus"||a==="minus"){const r=[Math.max(0,e.r[0]+(a==="plus"?1:-1))];S.ex[id]={w:e.w,r};S.log.push({t:Date.now(),id,w:e.w,r})}
   S.last={day,date:t};save();render();
 });
+// Резервная копия: данные лежат только в localStorage телефона.
+// Сохранить → файл в «Файлы» (iCloud); скрипт на Mac кладёт его в gym/backup/fit-backup.json репозитория.
+const MON=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+function bkRender(){const el=document.getElementById("bk");if(!el)return;const t=S.bk,old=!t||Date.now()-t>7*864e5,d=t?new Date(t):null;
+  el.innerHTML=`<span class="${old?"warn":""}">${d?"копия "+d.getDate()+" "+MON[d.getMonth()]:"копии нет"}</span><button data-b="save">Сохранить</button><button data-b="repo">Из GitHub</button><button data-b="file">Из файла</button>`}
+async function bkSave(){
+  const prev=S.bk;S.bk=Date.now();
+  const name="fit-backup-"+today()+".json",f=new File([JSON.stringify({app:"fit",v:1,saved:new Date().toISOString(),data:S})],name,{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});save();bkRender();toast("Копия сохранена");return}}
+  catch(e){if(e&&e.name==="AbortError"){S.bk=prev;return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();save();bkRender();toast("Файл скачан");
+}
+function bkApply(txt){
+  let o;try{o=JSON.parse(txt)}catch(e){}
+  if(!o||o.app!=="fit"||!o.data||typeof o.data.ex!=="object"||!Array.isArray(o.data.log)){toast("Это не копия Fit");return}
+  if(!confirm(`Заменить данные копией от ${o.saved?o.saved.slice(0,10):"?"}? Упражнений: ${Object.keys(o.data.ex).length}, записей: ${o.data.log.length}. Нынешние данные останутся в запасе на телефоне.`))return;
+  try{localStorage.setItem(KEY+"-prev",localStorage.getItem(KEY)||"");localStorage.setItem(KEY,JSON.stringify(o.data))}catch(e){toast("Не удалось записать");return}
+  location.reload();
+}
+async function bkRepo(){
+  let r;try{r=await fetch("backup/fit-backup.json?t="+Date.now(),{cache:"no-store"})}catch(e){}
+  if(!r||!r.ok){toast("В репозитории копии пока нет");return}
+  bkApply(await r.text());
+}
+function bkFile(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=()=>{const f=i.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>bkApply(String(rd.result));rd.readAsText(f)};i.click()}
+document.getElementById("bk").addEventListener("click",ev=>{const b=ev.target.closest("button[data-b]");if(b)({save:bkSave,repo:bkRepo,file:bkFile})[b.dataset.b]()});
 day=pickDay();render();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(!S.last||S.last.date!==today()){day=pickDay();render()}}});
 </script>
