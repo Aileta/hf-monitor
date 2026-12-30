@@ -98,7 +98,7 @@ const PROG={
 2:{groups:[
   [X("squat","Присед",32,[9,9,9],7,10,2.5,{full:"bar"})],
   [X("legExt","Разгибание ног",55,[11,11,11],9,12,2.5),{same:"legCurl"}],
-  [X("incDb","Жим гантелей на наклонной",28,[12,12,12],9,12,2),X("pulldown","Вертикальная тяга",60,[12,12,12],9,12,5)],
+  [X("incDb","Жим гантелей на наклонной",28,[12,12,12],9,12,2),X("pullup","Подтягивания (вес тела)",84,[8,8,8,8],0,0,0,{max:1})],
   [X("soleus","Камбаловидные",70,[11,11,11],10,15,2.5,{full:"x2"}),{same:"dips"},{same:"chin"}],
   [{same:"abs"},{same:"lat"}],
   [{same:"bi"},{same:"tri"},{same:"rear",x:1}]],
@@ -145,6 +145,7 @@ function row(item){
   let btn;
   const sk=day+':'+e.id, sameDone=same&&S.done[sk]&&S.done[sk].date===today();
   if(same) btn=sameDone?`<button class="btn ok" data-a="sameUndo" data-id="${e.id}">✓</button>`:`<button class="btn eq" data-a="same" data-id="${e.id}" aria-label="как в день 1">=</button>`;
+  else if(e.max&&e.r.length>1) btn=""; // несколько подходов на максимум: правка нажатием на квадратик
   else if(e.max) btn=`<div class="pm"><button class="btn" data-a="minus" data-id="${e.id}" aria-label="минус">−</button><button class="btn" data-a="plus" data-id="${e.id}" aria-label="плюс">+</button></div>`;
   else if(doneToday) btn=`<button class="btn ok" data-a="undo" data-id="${e.id}" aria-label="отменить">✓</button>`;
   else btn=`<button class="btn ${st.top?"go":""}" data-a="step" data-id="${e.id}">+${st.top?fmt(e.inc):"1"}</button>`;
