@@ -114,7 +114,7 @@ if(!S.mig)S.mig={};
 if(!S.mig.cardio){const L=S.log.filter(x=>(x.id==="cardio1"||x.id==="cardio2c")&&x.min!=null).pop();if(L)S.ex.cardio1={min:L.min};S.mig.cardio=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(!S.mig.lp120){if(S.ex.legPress)S.ex.legPress.w=120;S.mig.lp120=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}} // жим ногами: новый тренажёр, общий вес
 if(!S.mig.bi25){if(S.ex.bi)S.ex.bi.w=25;S.mig.bi25=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};ghDirty()};
 const cur=id=>{const b=BASE[id],s=S.ex[id];let r=s?[...s.r]:[...b.r];if(r.length<b.r.length)r=r.concat(b.r.slice(r.length));if(b.bw){const o=S.ex[b.bw];return {...b,w:o?o.w:BASE[b.bw].w,r}} // bw — вес тела берётся из другого упражнения
   return {...b,w:s?s.w:b.w,r}};
 const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
@@ -191,7 +191,38 @@ document.getElementById("list").addEventListener("click",ev=>{
 // Сохранить → файл в «Файлы» (iCloud); скрипт на Mac кладёт его в gym/backup/fit-backup.json репозитория.
 const MON=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
 function bkRender(){const el=document.getElementById("bk");if(!el)return;const t=S.bk,old=!t||Date.now()-t>7*864e5,d=t?new Date(t):null;
-  el.innerHTML=`<span class="${old?"warn":""}">${d?"копия "+d.getDate()+" "+MON[d.getMonth()]:"копии нет"}</span><button data-b="save">Сохранить</button><button data-b="repo">Из GitHub</button><button data-b="file">Из файла</button>`}
+  const gh=ghTok(),gt=gh&&S.gh?new Date(S.gh):null,gold=gh&&(!S.gh||Date.now()-S.gh>7*864e5);
+  const lab=gh?(gt?"GitHub "+gt.getDate()+" "+MON[gt.getMonth()]+" "+String(gt.getHours()).padStart(2,"0")+":"+String(gt.getMinutes()).padStart(2,"0"):"GitHub: ждёт отправки"):(d?"копия "+d.getDate()+" "+MON[d.getMonth()]:"копии нет");
+  el.innerHTML=`<span class="${(gh?gold:old)?"warn":""}">${lab}</span>${gh?"":`<button data-b="save">Сохранить</button>`}<button data-b="repo">Из GitHub</button><button data-b="file">Из файла</button><button data-b="gh">${gh?"Ключ":"Автоотправка"}</button>`}
+// Автоотправка: после изменений Fit сам кладёт данные в gym/backup/fit-backup.json через GitHub API.
+// Ключ (fine-grained token, только этот репозиторий, Contents: read and write) хранится отдельно и в копию не попадает.
+const GH_API="https://api.github.com/repos/Aileta/hf-monitor/contents/gym/backup/fit-backup.json",GHK="fit-gh",GHS="fit-gh-sha",GHD="fit-gh-dirty";
+const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+function ghTok(){return lsg(GHK)}
+let ghT=null,ghBusy=false;
+function ghDirty(){if(!ghTok())return;lss(GHD,"1");clearTimeout(ghT);ghT=setTimeout(()=>ghPush(),90000)}
+function ghBody(sha){const txt=JSON.stringify({app:"fit",v:1,saved:new Date().toISOString(),data:S});const b={message:"Fit: данные с телефона "+today(),content:btoa(unescape(encodeURIComponent(txt)))};if(sha)b.sha=sha;return JSON.stringify(b)}
+async function ghSha(tok){const r=await fetch(GH_API+"?t="+Date.now(),{headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"},cache:"no-store"});if(r.status===404)return null;if(!r.ok)throw r.status;return (await r.json()).sha}
+async function ghPush(quiet=true,keep=false){
+  const tok=ghTok();if(!tok||ghBusy)return;if(quiet&&lsg(GHD)!=="1")return;ghBusy=true;clearTimeout(ghT);
+  try{
+    let sha=lsg(GHS);if(!sha&&!keep)sha=await ghSha(tok);
+    const opts=sha=>({method:"PUT",headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:ghBody(sha),keepalive:keep});
+    let r=await fetch(GH_API,opts(sha));
+    if((r.status===409||r.status===422)&&!keep){sha=await ghSha(tok);r=await fetch(GH_API,opts(sha))}
+    if(r.status===401||r.status===403){toast("Ключ GitHub не работает — нажми «Ключ» внизу");return}
+    if(!r.ok)throw r.status;
+    const j=await r.json();lss(GHS,j.content&&j.content.sha);lss(GHD,null);S.gh=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}bkRender();if(!quiet)toast("Отправлено в GitHub");
+  }catch(e){lss(GHS,null);if(!quiet)toast("Не отправилось, попробую позже")}
+  finally{ghBusy=false}
+}
+function ghSetup(){
+  const cur=ghTok();
+  const v=prompt(cur?"Ключ GitHub для автоотправки. Чтобы выключить — сотри и нажми ОК.":"Вставь ключ GitHub (github_pat_…), чтобы Fit сам отправлял данные в репозиторий.",cur||"");
+  if(v===null)return;const t=v.trim();
+  if(!t){lss(GHK,null);lss(GHS,null);lss(GHD,null);bkRender();toast("Автоотправка выключена");return}
+  lss(GHK,t);lss(GHS,null);lss(GHD,"1");bkRender();ghPush(false);
+}
 async function bkSave(){
   const prev=S.bk;S.bk=Date.now();
   const name="fit-backup-"+today()+".json",f=new File([JSON.stringify({app:"fit",v:1,saved:new Date().toISOString(),data:S})],name,{type:"application/json"});
@@ -212,9 +243,10 @@ async function bkRepo(){
   bkApply(await r.text());
 }
 function bkFile(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=()=>{const f=i.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>bkApply(String(rd.result));rd.readAsText(f)};i.click()}
-document.getElementById("bk").addEventListener("click",ev=>{const b=ev.target.closest("button[data-b]");if(b)({save:bkSave,repo:bkRepo,file:bkFile})[b.dataset.b]()});
+document.getElementById("bk").addEventListener("click",ev=>{const b=ev.target.closest("button[data-b]");if(b)({save:bkSave,repo:bkRepo,file:bkFile,gh:ghSetup})[b.dataset.b]()});
 day=pickDay();render();
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(!S.last||S.last.date!==today()){day=pickDay();render()}}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(!S.last||S.last.date!==today()){day=pickDay();render()}ghPush()}else if(lsg(GHD)==="1"&&lsg(GHS)&&ghBody(lsg(GHS)).length<60000)ghPush(true,true)});
+ghPush(); // при открытии: если что-то не ушло — дослать
 </script>
 </body>
 </html>
