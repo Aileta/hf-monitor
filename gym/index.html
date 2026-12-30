@@ -84,7 +84,7 @@ button.w{text-align:left;padding:0;font-size:27px;line-height:1;letter-spacing:-
 <div class="toast" id="toast"></div>
 <script>
 // Программа: [id, название, вес, повторы, от, до, шаг веса, флаги]
-// флаги: rp — последний подход через отдых-паузу (+½), max — на максимум, same — как в дне 1, x — сколько подходов добавить к дню 1
+// флаги: rp — последний подход через отдых-паузу, max — на максимум, same — как в дне 1, x — сколько подходов добавить к дню 1, bw — брать вес (тела) из другого упражнения
 const X=(id,n,w,r,lo,hi,inc,f={})=>({id,n,w,r,lo,hi,inc,...f});
 const PROG={
 1:{groups:[
@@ -99,7 +99,7 @@ const PROG={
   [X("squat","Присед",32,[9,9,9],7,10,2.5,{full:"bar"})],
   [X("legExt","Разгибание ног",55,[11,11,11],9,12,2.5),{same:"legCurl"}],
   [X("incDb","Жим гантелей на наклонной",28,[12,12,12],9,12,2),X("pullup","Подтягивания (вес тела)",84,[8,8,8,8],0,0,0,{max:1})],
-  [X("soleus","Камбаловидные",70,[11,11,11],10,15,2.5,{full:"x2"}),{same:"dips"},{same:"chin"}],
+  [X("soleus","Камбаловидные",70,[11,11,11],10,15,2.5,{full:"x2"}),{same:"dips"},X("hamPull","Подтягивания молотком",84,[8,8],0,0,0,{max:1,bw:"pullup"})],
   [{same:"abs"},{same:"lat"}],
   [{same:"bi"},{same:"tri"},{same:"rear",x:1}]],
   cardio:{id:"cardio1",n:"Кардио",min:25}}}; // кардио общее для обоих дней // интервалы пока убраны: {id:"cardio2",n:"Интервалы",iv:2}
@@ -115,7 +115,8 @@ if(!S.mig.cardio){const L=S.log.filter(x=>(x.id==="cardio1"||x.id==="cardio2c")&
 if(!S.mig.lp120){if(S.ex.legPress)S.ex.legPress.w=120;S.mig.lp120=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}} // жим ногами: новый тренажёр, общий вес
 if(!S.mig.bi25){if(S.ex.bi)S.ex.bi.w=25;S.mig.bi25=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const cur=id=>{const b=BASE[id],s=S.ex[id];let r=s?[...s.r]:[...b.r];if(r.length<b.r.length)r=r.concat(b.r.slice(r.length));return {...b,w:s?s.w:b.w,r}};
+const cur=id=>{const b=BASE[id],s=S.ex[id];let r=s?[...s.r]:[...b.r];if(r.length<b.r.length)r=r.concat(b.r.slice(r.length));if(b.bw){const o=S.ex[b.bw];return {...b,w:o?o.w:BASE[b.bw].w,r}} // bw — вес тела берётся из другого упражнения
+  return {...b,w:s?s.w:b.w,r}};
 const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
 
 function next(e){ // одна ступень двойной прогрессии
@@ -182,7 +183,7 @@ document.getElementById("list").addEventListener("click",ev=>{
   else if(a==="same"){S.done[day+':'+id]={date:t}}
   else if(a==="sameUndo"){delete S.done[day+':'+id]}
   else if(a==="r"){const i=+b.dataset.i,v=prompt(`${e.n}: подход ${i+1}, повторений`,e.r[i]);if(v===null)return;const n=parseInt(v,10);if(!(n>=0)||n>100){toast("Не изменено");return}const r=e.r.slice();r[i]=n;S.ex[id]={w:e.w,r};S.log.push({t:Date.now(),id,w:e.w,r,manual:1});toast(`${e.n}: ${r.join("-")}`)}
-  else if(a==="w"){const v=prompt(`${e.n}: вес, кг`+(e.full?" (на сторону)":""),fmt(e.w));if(v===null)return;const n=parseFloat(String(v).replace(",","."));if(!(n>0)||n>1000){toast("Вес не изменён");return}S.ex[id]={w:Math.round(n*100)/100,r:e.r};S.log.push({t:Date.now(),id,w:S.ex[id].w,r:e.r,manual:1});toast(`${e.n}: ${fmt(S.ex[id].w)} кг`)}
+  else if(a==="w"){const v=prompt(`${e.n}: вес, кг`+(e.full?" (на сторону)":""),fmt(e.w));if(v===null)return;const n=parseFloat(String(v).replace(",","."));if(!(n>0)||n>1000){toast("Вес не изменён");return}const tid=e.bw||id,te=cur(tid);S.ex[tid]={w:Math.round(n*100)/100,r:te.r};S.log.push({t:Date.now(),id:tid,w:S.ex[tid].w,r:te.r,manual:1});toast(`${e.n}: ${fmt(S.ex[tid].w)} кг`)}
   else if(a==="plus"||a==="minus"){const r=[Math.max(0,e.r[0]+(a==="plus"?1:-1))];S.ex[id]={w:e.w,r};S.log.push({t:Date.now(),id,w:e.w,r})}
   S.last={day,date:t};save();render();
 });
